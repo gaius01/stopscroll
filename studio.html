@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio | Stopscroll</title><meta name="description" content="Write a brief, use your own AI key and direct a poster until it is yours."><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src https://api.anthropic.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M12 3h14l-6 26H6z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><i></i>Stopscroll</a>
+<nav aria-label="Main"><ul><li><a href="brands.html">Brands</a></li><li><a href="designs.html">Designs</a></li><li><a href="video.html">Video</a></li><li><a href="lab.html">Lab</a></li><li><a href="studio.html" aria-current="page">Studio</a></li><li class="hide-s"><a class="tourlink" href="index.html?tour">Show me around</a></li></ul></nav></div></header>
+<main id="main" class="wrap tool">
+<div class="canvas"><div class="paper" id="paper"></div>
+  <div class="status" id="status" role="status"></div><div class="strip" id="strip" aria-label="Versions"></div>
+  <div id="after" hidden>
+    <label class="l" for="change" style="margin-top:18px">What should change?</label><textarea class="in" id="change" placeholder="Make the headline smaller and the animal stranger. Keep the colours."></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn" id="revise">Make the change</button><button class="btn line" id="critique">Critique it for me</button><button class="btn line" id="png">Download PNG</button><button class="btn line" id="svg">Download SVG</button></div>
+    <div class="crit" id="crit"></div><button class="btn line" id="apply" hidden style="margin-top:12px">Apply this critique</button>
+  </div>
+</div>
+<div>
+  <h1>Studio</h1>
+  <p class="lead" style="margin-bottom:26px">You’re the art director. Say what it’s for and what people should see, then push the result until it’s right.</p>
+  <label class="l" for="brief">What are you making, and who for?</label><textarea class="in" id="brief" rows="4">A late-night bakery called Second Shift, for nurses and taxi drivers. A croissant wearing a head torch.</textarea>
+  <label class="l" for="headline" style="margin-top:20px">Headline</label><input class="in" id="headline" value="Warm bread, 2am." maxlength="80">
+  <label class="l" for="line" style="margin-top:20px">Small line, with any real details</label><input class="in" id="line" placeholder="Address, date, price or handle" maxlength="140">
+  <p class="hint" style="margin-bottom:24px">Prices and dates only appear if you type them here.</p>
+  <fieldset><legend>Where it’s going</legend><div class="sw" id="sizes"></div></fieldset>
+  <fieldset><legend>The look</legend><div class="sw" id="styles"></div></fieldset>
+  <div class="keybox">
+    <fieldset style="margin-bottom:16px"><legend>Who’s making it?</legend><div class="sw" id="who"></div></fieldset>
+    <div id="keyrow"><label class="l" for="key" id="keylabel">Your Claude API key</label><input class="in" id="key" type="password" autocomplete="off" spellcheck="false"><p class="hint">Your key stays in this tab’s memory and goes only to the AI company you picked. It isn’t saved, and it’s gone when you reload. Each design is billed to your account, so use a key with a spending limit. <a id="keylink" target="_blank" rel="noopener noreferrer">Get a key</a></p>
+    <div id="modelrow"><label class="l" for="model" style="margin-top:14px">Model</label><select class="in" id="model"></select></div></div>
+    <p class="hint" id="nokey" hidden>We’ll turn your brief into a full prompt you can paste into Claude, ChatGPT, Gemini or any other AI tool.</p>
+  </div>
+  <div class="row"><button class="btn" id="make">Make the poster</button><button class="btn line" id="stop" hidden>Stop</button></div>
+  <div id="promptbox" hidden style="margin-top:20px"><label class="l" for="prompt">Your prompt</label><textarea class="in" id="prompt" rows="14" readonly></textarea><button class="btn" id="copy" style="margin-top:12px">Copy the prompt</button></div>
+</div>
+</main>
+<section class="mist"><div class="wrap"><div class="split"><h2>Or start from a finished design</h2><p class="lead">No AI key needed. Pick one, change the words, colours and picture, and download it.</p></div><div id="more"></div></div></section>
+<script src="js/art.js"></script><script src="js/poster.js"></script><script src="vendor/fonts-data.js"></script><script src="js/designs-data.js"></script><script src="js/systems.js"></script><script src="js/catalog.js"></script><script src="vendor/anthropic.js"></script><script src="js/studio.js"></script>
+</body></html>

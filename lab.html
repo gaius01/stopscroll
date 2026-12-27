@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fix It Lab: rescue a courier’s poster | Stopscroll</title><meta name="description" content="Fix a bad poster by changing its colour, type, words and spacing, with live checks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M12 3h14l-6 26H6z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><i></i>Stopscroll</a>
+<nav aria-label="Main"><ul><li><a href="brands.html">Brands</a></li><li><a href="designs.html">Designs</a></li><li><a href="video.html">Video</a></li><li><a href="lab.html" aria-current="page">Lab</a></li><li><a href="studio.html">Studio</a></li><li class="hide-s"><a class="tourlink" href="index.html?tour">Show me around</a></li></ul></nav></div></header>
+<main id="main" class="wrap tool">
+<div class="canvas"><div class="paper" id="paper"></div><div class="row" style="margin-top:16px"><button class="btn line" id="peek">Hold to see the original</button><button class="btn line" id="reset">Start again</button></div></div>
+<div>
+  <h1>Rescue this poster</h1>
+  <p class="lead" style="margin-bottom:26px">Dash &amp; Shell delivers across town in an hour. You’d never know. Change anything you like, and the checks will tell you what’s still wrong and why.</p>
+  <div class="checks" id="checks" role="status"></div>
+  <form id="f">
+    <fieldset><legend>What it says</legend><div class="sw" data-k="headline"></div></fieldset>
+    <fieldset><legend>The line under it</legend><div class="sw" data-k="sub"></div></fieldset>
+    <fieldset><legend>Background</legend><div class="sw" data-k="ground"></div></fieldset>
+    <fieldset><legend>Text colour</legend><div class="sw" data-k="ink"></div></fieldset>
+    <fieldset><legend>Typeface</legend><div class="sw" data-k="font"></div></fieldset>
+    <label class="l" for="size">Headline size</label><input type="range" id="size" min="50" max="210" step="2">
+    <label class="l" for="artSize">Picture size</label><input type="range" id="artSize" min="260" max="1080" step="10">
+    <label class="l" for="margin">Space around the edge</label><input type="range" id="margin" min="16" max="130" step="2">
+  </form>
+  <div id="done" hidden style="margin-top:26px"><h2 style="font-size:40px">That stops a scroll.</h2><p style="margin:14px 0 20px">Now say it out loud. Below is every choice you just made, written the way you’d ask an AI for it.</p><textarea class="in" id="ask" readonly aria-label="Your choices as a prompt" rows="9"></textarea><div class="row" style="margin-top:14px"><button class="btn" id="copy">Copy the prompt</button><button class="btn line" id="png">Download the poster</button><a class="btn line" id="go" href="studio.html">Make your own next</a></div></div>
+</div>
+</main>
+<script src="js/art.js"></script><script src="js/poster.js"></script><script src="vendor/fonts-data.js"></script><script src="js/lab.js"></script>
+</body></html>
