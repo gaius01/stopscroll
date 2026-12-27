@@ -17,10 +17,16 @@ const maxLen = s => (BIN[s.src].dur - s.from) / s.speed;
 const keep = () => { past.push(JSON.stringify(shots)); if (past.length > 60) past.shift(); };
 
 /* ---------- Footage ---------- */
+/* Safari can refuse to start a video unless the start comes straight from a click (always so in Low Power Mode). Shots start by themselves at each cut, so every click unlocks any clip that hasn't been started by hand yet. */
+const host = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'reel' })); host.setAttribute('aria-hidden', 'true');
+const rest = v => { const s = shots.find(s => pool.get(s.id) === v); if (!s || (playing && shots[at(t)[0]] === s)) return; v.pause(); if (playing || starting || shots[at(t)[0]] !== s) v.currentTime = s.from; else seek(t); };
+const unlock = () => pool.forEach(v => { if (v.free || !v.getAttribute('src')) return; v.free = true; v.play().then(() => rest(v)).catch(() => { v.free = false; }); });
+addEventListener('click', unlock, true); addEventListener('keydown', unlock, true);
+const stills = {}, still = k => { if (!stills[k]) { stills[k] = new Image(); stills[k].onload = () => { if (!playing) paint(); }; stills[k].src = BIN[k].thumb; } return stills[k]; };
 const pool = new Map(), base = Object.assign(document.createElement('canvas'), { width: W, height: H }), bx = base.getContext('2d');
-const ready = v => v.readyState >= 3 && !v.seeking ? null : new Promise(ok => { const go = () => { if (v.readyState >= 3 && !v.seeking) { clearInterval(i); ok(); } }, i = setInterval(go, 30); setTimeout(() => { clearInterval(i); ok(); }, 5000); });
-function el(s) { let v = pool.get(s.id); if (!v) { v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = BIN[s.src].url; v.onseeked = () => { if (!playing) paint(); }; v.onloadeddata = () => { if (!playing) paint(); }; pool.set(s.id, v); } return v; }
-const sweep = () => { for (const [id, v] of pool) if (!shots.some(s => s.id === id)) { v.removeAttribute('src'); v.load(); pool.delete(id); } };
+const ready = v => v.readyState >= 3 && !v.seeking ? null : new Promise(ok => { const from = performance.now(), i = setInterval(() => { const ms = performance.now() - from; if (!v.seeking && v.readyState >= (ms > 600 ? 2 : 3) || ms > 5000) { clearInterval(i); ok(); } }, 30); });
+function el(s) { let v = pool.get(s.id); if (v && BIN[s.src].url && !v.getAttribute('src')) { v.remove(); v = null; } if (!v) { v = document.createElement('video'); v.muted = true; v.setAttribute('muted', ''); v.playsInline = true; v.preload = 'auto'; if (BIN[s.src].url) v.src = BIN[s.src].url; host.append(v);  v.onseeked = () => { if (!playing) paint(); }; v.onloadeddata = () => { if (!playing) paint(); }; pool.set(s.id, v); } return v; }
+const sweep = () => { for (const [id, v] of pool) if (!shots.some(s => s.id === id)) { v.removeAttribute('src'); v.load(); v.remove(); pool.delete(id); } };
 async function load() {
   await Promise.all(Object.keys(SRC).map(k => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `assets/clips/${k}.js`; s.onload = () => { const b = atob(CLIP[k]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); BIN[k].url = URL.createObjectURL(new Blob([u], { type: 'video/mp4' })); delete CLIP[k]; ok(); }; s.onerror = no; document.head.append(s); })));
   await document.fonts.load("400 60px 'Gasoek One'"); shots.forEach(el); $('#load').hidden = true; seek(0);
@@ -31,7 +37,7 @@ function wrap(text, max) { const out = []; let l = ''; for (const w of text.spli
 function paint() {
   if (!shots.length) { cx.fillStyle = '#0b0b0b'; cx.fillRect(0, 0, W, H); return; }
   const [i, x] = at(t), s = shots[i], v = el(s);
-  if (v.readyState >= 2) { const k = Math.max(W / v.videoWidth, H / v.videoHeight) * s.zoom, w = v.videoWidth * k, h = v.videoHeight * k; bx.fillStyle = '#0b0b0b'; bx.fillRect(0, 0, W, H); bx.drawImage(v, (W - w) / 2, (H - h) / 2, w, h); }
+  if (v.readyState >= 2) { const k = Math.max(W / v.videoWidth, H / v.videoHeight) * s.zoom, w = v.videoWidth * k, h = v.videoHeight * k; bx.fillStyle = '#0b0b0b'; bx.fillRect(0, 0, W, H); bx.drawImage(v, (W - w) / 2, (H - h) / 2, w, h); } else if (!playing) { const p = still(s.src); if (p.complete && p.naturalWidth) { const k = Math.max(W / p.naturalWidth, H / p.naturalHeight) * s.zoom, w = p.naturalWidth * k, h = p.naturalHeight * k; bx.drawImage(p, (W - w) / 2, (H - h) / 2, w, h); } }
   cx.drawImage(base, 0, 0);
   if (s.cap) {
     const long = s.cap.split(/\s+/).length > 6; let size = long ? 44 : 104; const face = z => `400 ${z}px 'Gasoek One', sans-serif`; cx.font = face(size); let lines = wrap(s.cap, 600);

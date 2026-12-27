@@ -80,7 +80,7 @@ $('#go').onclick = () => start(true); $('#slow').onclick = () => start(false);
 
 /* ---------- Before / after ---------- */
 const wipe = $('#wipe'); $('#wash').innerHTML = artSVG('washer');
-new ResizeObserver(() => { const k = wipe.clientWidth / 1000; wipe.style.height = 700 * k + 'px'; $$('.pane', wipe).forEach(p => p.style.transform = `scale(${k})`); }).observe(wipe);
+new ResizeObserver(() => requestAnimationFrame(() => { const k = wipe.clientWidth / 1000; wipe.style.height = 700 * k + 'px'; $$('.pane', wipe).forEach(p => p.style.transform = `scale(${k})`); })).observe(wipe);
 const wr = $('input', wipe); wr.oninput = () => { touched = true; wipe.style.setProperty('--c', wr.value + '%'); }; let touched = false;
 new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); if (calm) return; const s = performance.now(); requestAnimationFrame(function f(t) { if (touched) return; const p = Math.min(1, (t - s) / 1900); wr.value = 50 + Math.sin(p * Math.PI * 2) * 38 * (1 - p * .3); wipe.style.setProperty('--c', wr.value + '%'); if (p < 1) requestAnimationFrame(f); }); }, { threshold: .55 }).observe(wipe);
 new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); o.unobserve(e.target); } }), { threshold: 1 }).observe($('.ring'));
@@ -125,4 +125,6 @@ function drawThumbs() {
 /* A sick egg: the yolk on its own, very large. */
 function g0() { const k = '#121212'; return `<g stroke="${k}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M70 330C30 240 130 190 190 206C220 110 370 96 412 186C500 160 590 230 552 320C610 400 520 480 430 452C370 530 240 520 204 456C120 480 40 410 70 330Z" fill="#fff"/><circle cx="306" cy="318" r="128" fill="#ffc400"/><path d="M376 212C440 250 456 350 402 404C370 438 320 450 280 442C370 410 410 310 376 212Z" fill="#f09a00" stroke="none"/><circle cx="306" cy="318" r="128"/><circle cx="262" cy="300" r="34" fill="#fff"/><circle cx="354" cy="300" r="34" fill="#fff"/><circle cx="268" cy="308" r="10" fill="${k}"/><circle cx="348" cy="308" r="10" fill="${k}"/><path d="M224 250L278 262M392 250L338 262M258 388C276 360 290 392 308 370S342 392 358 368"/></g>`; }
 $('#endart').innerHTML = artSVG('blender');
+/* If the browser blocked the moving pictures, start them on the first click. */
+addEventListener('click', () => { if (calm) return; $$('video').forEach(v => { if (!v.free) { v.free = true; v.play().then(() => { const r = v.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || getComputedStyle(v).visibility === 'hidden') v.pause(); }).catch(() => {}); } }); }, true);
 }

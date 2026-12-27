@@ -241,3 +241,15 @@ input[type=file]{width:100%;min-height:48px;font-size:16px}input[type=file]::fil
 @media(max-width:1000px) and (max-height:480px){.stage2,#canvas,.stage2>.row,.lab .canvas,.band{position:static}}
 @media(max-width:760px){.deck:not(.deck2)>.wrap{display:flex;flex-direction:column}.deck .tlwrap{order:-2}.tl{margin-top:4px}.deck .dim{order:-1;margin:6px 0 14px}.sizes{display:flex;overflow-x:auto;margin-inline:calc(var(--gut)*-1)!important;padding-inline:var(--gut);width:auto;gap:12px}.sizes button{flex:0 0 78px}}
 @media(max-width:380px){.stage2 .row,.lab .canvas .row{gap:6px;flex-wrap:nowrap}.stage2 .btn,.lab .canvas .btn{padding-inline:8px;font-size:14px;white-space:nowrap}}
+
+/* Safari draws its own small grey controls unless told otherwise, so every browser gets ours */
+.reel{position:fixed;right:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}.reel video{position:absolute;width:2px;height:2px}
+.pals button{align-items:stretch}.pals i{display:block;height:42px}
+select,select.in{-webkit-appearance:none;appearance:none;border-radius:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230b0b0b' stroke-width='2.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:14px 9px;padding-right:38px!important}
+input:not([type=range],[type=checkbox],[type=radio],[type=color]),textarea,button{-webkit-appearance:none;appearance:none;border-radius:0}
+.chk input{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:24px;height:24px;background:#fff center/16px no-repeat;border-radius:3px;cursor:pointer}.chk input:checked{background-color:var(--yellow);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='%230b0b0b' stroke-width='2.8'/%3E%3C/svg%3E")}
+#time{font-variant-numeric:normal;min-width:118px}
+input[type=range]{-webkit-appearance:none;appearance:none;background:linear-gradient(currentColor,currentColor) center/100% 4px no-repeat}
+input[type=range]::-webkit-slider-runnable-track{height:44px;background:none}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:10px;border-radius:50%;background:currentColor;border:0}input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:currentColor;border:0}
+video::-webkit-media-controls-start-playback-button,video::-webkit-media-controls-overlay-play-button{display:none!important}
+select.in{background-color:#fff}
