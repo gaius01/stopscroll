@@ -4,13 +4,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video: cut a soda ad | Stopscroll</title><meta name="description" content="A real video editor with three short lessons: hooks, cutting on the beat, and captions.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M12 3h14l-6 26H6z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css"><script src="js/nav.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 <header class="top"><div class="wrap"><a class="logo" href="index.html"><i></i>Stopscroll</a>
 <nav aria-label="Main"><ul><li><a href="brands.html">Brands</a></li><li><a href="designs.html">Designs</a></li><li><a href="video.html" aria-current="page">Video</a></li><li><a href="lab.html">Lab</a></li><li><a href="studio.html">Studio</a></li><li class="hide-s"><a class="tourlink" href="index.html?tour">Show me around</a></li></ul></nav></div></header>
 <main id="main" class="vid">
+<div class="band" id="band"><div class="side" id="side"><button class="btn line" id="jump"></button></div></div>
 <div class="wrap vtop">
   <div><h1>Cut a soda ad</h1><p class="lead">Nine shots, one beat and a client who’s bored by the first edit. Fix it in three lessons.</p>
     <div class="tabs" role="tablist" id="tabs"></div><div class="checks" id="checks" role="status"></div></div>
@@ -19,10 +20,11 @@
 </div>
 <div class="deck"><div class="wrap">
   <div class="transport"><button class="btn" id="play">Play</button><span id="time">0.0 s</span><label class="chk"><input type="checkbox" id="snap" checked> Snap cuts to the beat</label><label class="chk"><input type="checkbox" id="music" checked> Music</label><span class="grow"></span><button class="btn line" id="undo">Undo</button><button class="btn line" id="reset">Start again</button><button class="btn line" id="brief">Copy as AI prompt</button><button class="btn line" id="export">Export video</button></div>
-  <div class="tl" id="tl"><div class="beats" id="beats"></div><div class="strip2" id="strip"></div><div class="caps" id="caps"></div><div class="head" id="ph"></div></div>
-  <p class="small dim">Drag a shot to move it. Drag its right edge to trim it. Click the ruler to jump.</p>
-  <h2 class="binh">Your footage</h2><div class="bin" id="bin"></div>
+  <div class="tlwrap" id="tlwrap"><div class="tl" id="tl"><div class="beats" id="beats"></div><div class="strip2" id="strip"></div><div class="caps" id="caps"></div><div class="head" id="ph"></div></div></div>
+  <p class="small dim formouse">Drag a shot to move it. Drag its right edge to trim it. Click the ruler to jump.</p><p class="small dim fortouch">Swipe to see the whole ad. Hold a shot, then drag to move it. Drag its white edge to trim it. Tap the numbers to jump.</p>
+  <div id="footage"><h2 class="binh">Your footage</h2><div class="bin" id="bin"></div></div>
 </div></div>
+<div class="deck deck2" id="deck2"><div class="wrap"></div></div>
 </main><footer><div class="wrap"><p class="small">POPPA is an invented brand. The can was rendered for this site, and the music is made by your browser. Photos come from <a href="https://stocksnap.io">StockSnap</a> released as CC0, so you can use and change them. Don’t suggest that the people pictured endorse something real.</p><p class="small"><a href="index.html">Home</a></p></div></footer>
 <script src="js/video.js"></script>
 </body></html>

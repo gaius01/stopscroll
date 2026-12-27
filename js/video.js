@@ -1,5 +1,9 @@
 {
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* On a phone the preview stays pinned above the timeline, and the lesson and footage come after. */
+const small = matchMedia('(max-width:760px)'), homes = [['.phone', '#band', 0], ['.vtop h1', '#side', 0], ['#time', '#side', 1], ['#play', '#side', 2], ['.deck', '.vid', 1], ['#inspect', '.vtop', 0], ['#footage', '#deck2 .wrap', 0]].map(([s, to, at]) => { const el = $(s), mark = document.createComment(''); el.before(mark); return { el, mark, to: $(to), at }; });
+const arrange = () => { for (const h of homes) small.matches ? h.to.insertBefore(h.el, h.to.children[h.at] || null) : h.mark.after(h.el); };
+arrange(); small.addEventListener('change', arrange); $('#jump').onclick = () => $('#tabs').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 const BEAT = .5, W = 720, H = 1280, cv = $('#screen'), cx = cv.getContext('2d');
 const SRC = { still: ['The boring one', 3], spin: ['Spin', 2.5], drop: ['Drop', 2.5], fly: ['Fly-in', 2], macro: ['Close-up', 3], juice: ['Fruit', 3], crowd: ['Crowd', 3], low: ['Hero angle', 2.5], crew: ['Crew', 3] };
 const BIN = Object.fromEntries(Object.entries(SRC).map(([k, v]) => [k, { name: v[0], dur: v[1], thumb: `assets/clips/${k}.jpg`, url: '' }]));
@@ -36,7 +40,7 @@ function paint() {
     lines.forEach((l, n) => { const w = cx.measureText(l).width + 44, y = y0 + n * lh; cx.fillStyle = '#0b0b0b'; cx.beginPath(); cx.moveTo(W / 2 - w / 2 + 9, y); cx.lineTo(W / 2 + w / 2 + 9, y); cx.lineTo(W / 2 + w / 2 - 9, y + lh + 1); cx.lineTo(W / 2 - w / 2 - 9, y + lh + 1); cx.fill(); cx.fillStyle = '#fff'; cx.fillText(l, W / 2, y + lh / 2 + size * .03); }); cx.restore();
   }
 }
-const clock = () => { $('#time').textContent = `${t.toFixed(1)} of ${total().toFixed(1)} s`; $('#ph').style.left = t / span() * 100 + '%'; };
+const clock = () => { $('#time').textContent = `${t.toFixed(1)} of ${total().toFixed(1)} s`; $('#ph').style.left = t / span() * 100 + '%'; if (playing && small.matches) $('#tlwrap').scrollLeft = $('#ph').offsetLeft - $('#tlwrap').clientWidth * .35; };
 function seek(x) { t = Math.max(0, Math.min(total() - .001, x)); if (shots.length) { const [i, y] = at(t), s = shots[i], v = el(s); v.currentTime = Math.min(BIN[s.src].dur - .05, s.from + y * s.speed); } clock(); paint(); }
 
 /* ---------- Music, made on the spot ---------- */
@@ -68,7 +72,7 @@ $('#music').onchange = e => { if (bus) bus.gain.value = e.target.checked ? .5 : 
 /* ---------- Timeline ---------- */
 const span = () => Math.max(10, Math.ceil(total()) + 1);
 function draw() {
-  const n = span(); $('#beats').innerHTML = Array.from({ length: n * 2 + 1 }, (_, i) => `<i class="${i % 2 ? '' : 's'}" style="left:${i / n * 50}%"></i>${i % 2 || i === n * 2 ? '' : `<b style="left:${i / n * 50}%">${i / 2}</b>`}`).join('');
+  const n = span(); $('#tl').style.setProperty('--n', n); $('#beats').innerHTML = Array.from({ length: n * 2 + 1 }, (_, i) => `<i class="${i % 2 ? '' : 's'}" style="left:${i / n * 50}%"></i>${i % 2 || i === n * 2 ? '' : `<b style="left:${i / n * 50}%">${i / 2}</b>`}`).join('');
   let a = 0; $('#strip').innerHTML = ''; $('#caps').innerHTML = '';
   shots.forEach((s, i) => {
     const b = document.createElement('div'); b.className = 'shot' + (i === sel ? ' sel' : ''); b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', `Shot ${i + 1}, ${BIN[s.src].name}, ${s.len.toFixed(2)} seconds`); b.style.cssText = `left:${a / n * 100}%;width:${s.len / n * 100}%;background-image:url(${BIN[s.src].thumb})`; b.innerHTML = `<span>${s.len.toFixed(1)}</span><s></s>`;
@@ -82,8 +86,10 @@ function pick(i) { sel = i; draw(); inspect(); if (!playing) seek(startOf(i) + .
 const remove = i => change(() => { shots.splice(i, 1); });
 function grab(e, i, b) {
   if (e.button) return; const trim = e.target.tagName === 'S', x0 = e.clientX, px = $('#strip').clientWidth / span(), s = shots[i], len0 = s.len, before = JSON.stringify(shots); let moved = false; if (playing) stop();
-  const mv = m => { const dx = m.clientX - x0; if (!moved && Math.abs(dx) < 4) return; moved = true; if (trim) { s.len = Math.min(maxLen(s), snapTo(len0 + dx / px)); b.style.width = s.len / span() * 100 + '%'; b.querySelector('span').textContent = s.len.toFixed(1); } else { b.classList.add('drag'); b.style.transform = `translateX(${dx}px)`; } };
-  const up = u => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (!moved) return pick(i); past.push(before);
+  /* By touch, a swipe scrolls the timeline. Hold a shot for a moment to pick it up. */
+  const touch = e.pointerType === 'touch' && !trim; let held = !touch; const still = m => { if (held) m.preventDefault(); }, timer = touch && setTimeout(() => { held = true; b.classList.add('drag'); navigator.vibrate?.(12); }, 320); if (touch) addEventListener('touchmove', still, { passive: false });
+  const mv = m => { const dx = m.clientX - x0; if (!held) { if (Math.abs(dx) > 8) clearTimeout(timer); return; } if (!moved && Math.abs(dx) < 4) return; moved = true; if (trim) { s.len = Math.min(maxLen(s), snapTo(len0 + dx / px)); b.style.width = s.len / span() * 100 + '%'; b.querySelector('span').textContent = s.len.toFixed(1); } else { b.classList.add('drag'); b.style.transform = `translateX(${dx}px)`; } };
+  const up = u => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); clearTimeout(timer); removeEventListener('touchmove', still); if (u.type === 'pointercancel') { if (moved) shots = JSON.parse(before); return draw(); } if (!moved) return pick(i); past.push(before);
     if (!trim) { const mid = startOf(i) + s.len / 2 + (u.clientX - x0) / px, rest = shots.filter((_, j) => j !== i); let k = 0, a = 0; for (const r of rest) { if (mid > a + r.len / 2) k++; a += r.len; } rest.splice(k, 0, s); shots = rest; sel = k; } else sel = i; change(() => {}, false); };
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
@@ -136,7 +142,7 @@ let message = ''; const note = m => { message = m; check(); setTimeout(() => { i
 function check() {
   const all = LESSONS.map(l => l.c()), c = all[lesson], ok = c.filter(x => x[0]).length, done = all.every(a => a.every(x => x[0]));
   $('#tabs').innerHTML = LESSONS.map((l, i) => `<button role="tab" aria-selected="${i === lesson}" class="${all[i].every(x => x[0]) ? 'ok' : ''}">${l.n}</button>`).join(''); [...$('#tabs').children].forEach((b, i) => b.onclick = () => { lesson = i; check(); });
-  $('#checks').className = 'checks' + (ok === 4 ? ' win' : ''); $('#checks').innerHTML = `<div class="big">${done ? 'Ship it.' : `${ok} of 4`}</div><ul>${c.map(x => `<li>${x[0] ? YES : NO}<span>${x[0] ? x[1] : x[2]}</span></li>`).join('')}</ul>${message ? `<p style="margin-top:10px;font-weight:700">${esc(message)}</p>` : done ? '<p style="margin-top:10px">All three lessons pass. Export it and post it.</p>' : ok === 4 ? '<p style="margin-top:10px">Lesson passed. Try the next one.</p>' : ''}`;
+  $('#jump').textContent = done ? 'Ship it' : `Lesson: ${ok} of 4`; $('#checks').className = 'checks' + (ok === 4 ? ' win' : ''); $('#checks').innerHTML = `<div class="big">${done ? 'Ship it.' : `${ok} of 4`}</div><ul>${c.map(x => `<li>${x[0] ? YES : NO}<span>${x[0] ? x[1] : x[2]}</span></li>`).join('')}</ul>${message ? `<p style="margin-top:10px;font-weight:700">${esc(message)}</p>` : done ? '<p style="margin-top:10px">All three lessons pass. Export it and post it.</p>' : ok === 4 ? '<p style="margin-top:10px">Lesson passed. Try the next one.</p>' : ''}`;
 }
 
 /* ---------- Export ---------- */

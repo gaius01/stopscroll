@@ -34,6 +34,7 @@ function draw() {
   ];
   const ok = checks.filter(x => x[0]).length, box = $('#checks');
   box.className = 'checks' + (ok === 8 ? ' win' : '');
+  $('#score').textContent = `${ok} of 8`;
   box.innerHTML = `<div class="big">${ok} of 8</div><ul>${checks.map(x => `<li>${x[0] ? YES : NO}<span>${x[0] ? x[1] : x[2]}</span></li>`).join('')}</ul>`;
   $('#done').hidden = ok < 8;
   if (ok === 8) {

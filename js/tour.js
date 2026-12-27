@@ -3,7 +3,7 @@
 const STEPS = [
   { t: 'Welcome in', p: 'This is a place to learn design and video by making things. Here’s a one-minute walk through it.', next: 'Show me' },
   { at: '#brands .split', t: 'Start with your brand', p: 'Type your name and see it in systems learned from 20 big brands, from Nike to LEGO. It can build you a logo, posts, a billboard and a business card.' },
-  { at: '#mosaic', t: 'Take an ad apart', p: 'These are finished ads. Click any of them to change the words and colours, read why it works and download it.' },
+  { at: '#mosaic', t: 'Take an ad apart', p: 'These are finished ads. Pick any of them to change the words and colours, read why it works and download it.' },
   { at: '#game', t: 'Train your eye', p: 'Find eight signs that a page was made by AI on autopilot. It takes ten seconds and costs nothing.' },
   { at: '#video .wrap > div', t: 'Edit a real ad', p: 'The video editor has footage, music and three lessons. You can bring your own clips too.' },
   { at: '.lane:nth-child(2)', t: 'Practise, then make your own', p: 'In the Fix It Lab you rescue a bad poster with live feedback. In the Studio you direct a new one with your own AI key, or without a key.' },

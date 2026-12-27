@@ -54,10 +54,11 @@ async function readPhoto(f) { const u = URL.createObjectURL(f); try { const im =
 const FILTERS = ['All', 'People', 'Art', 'Product', 'Cartoon', 'Brand'];
 function shelf(root, { except = () => null } = {}) {
   let kind = 'All';
-  root.innerHTML = `<div class="sw" role="group" aria-label="Show">${FILTERS.map(k => `<button aria-pressed="${k === 'All'}" data-f="${k}">${k === 'Brand' ? 'Brand templates' : k}</button>`).join('')}</div><p class="hint" role="status"></p><div class="shelf"></div>`;
-  const [bar, note, grid] = root.children;
-  const draw = () => { grid.innerHTML = all.filter(i => i.key !== except() && (kind === 'All' || i.group === kind)).map(i => `<article><a class="pic" href="edit.html#${i.key}" aria-hidden="true" tabindex="-1">${svg(i)}</a><div><b>${esc(i.title)}</b><span class="row"><a href="edit.html#${i.key}" aria-label="Edit ${esc(i.title)}">Edit</a><button data-d="${i.key}" aria-label="Download ${esc(i.title)}">Download</button></span></div></article>`).join(''); };
-  bar.onclick = e => { const b = e.target.closest('button'); if (!b) return; kind = b.dataset.f; for (const x of bar.children) x.setAttribute('aria-pressed', x === b); draw(); };
+  root.innerHTML = `<div class="sw" role="group" aria-label="Show">${FILTERS.map(k => `<button aria-pressed="${k === 'All'}" data-f="${k}">${k === 'Brand' ? 'Brand templates' : k}</button>`).join('')}</div><p class="hint" role="status"></p><div class="shelf"></div><button class="btn more8" hidden></button>`;
+  const [bar, note, grid, more] = root.children, phone = matchMedia('(max-width:600px)'); let open = false;
+  const draw = () => { const list = all.filter(i => i.key !== except() && (kind === 'All' || i.group === kind)), cut = phone.matches && !open && list.length > 10; more.hidden = !cut; more.textContent = `Show all ${list.length}`; grid.innerHTML = (cut ? list.slice(0, 8) : list).map(i => `<article><a class="pic" href="edit.html#${i.key}" aria-hidden="true" tabindex="-1">${svg(i)}</a><div><b>${esc(i.title)}</b><span class="row"><a href="edit.html#${i.key}" aria-label="Edit ${esc(i.title)}">Edit</a><button data-d="${i.key}" aria-label="Download ${esc(i.title)}">Download</button></span></div></article>`).join(''); };
+  phone.addEventListener('change', () => draw()); more.onclick = () => { open = true; draw(); grid.children[8]?.querySelector('.row a').focus({ preventScroll: true }); };
+  bar.onclick = e => { const b = e.target.closest('button'); if (!b) return; kind = b.dataset.f; open = false; for (const x of bar.children) x.setAttribute('aria-pressed', x === b); draw(); };
   grid.onclick = async e => { const b = e.target.closest('[data-d]'); if (!b) return; b.disabled = true; b.textContent = 'Preparing'; note.textContent = ''; try { await download(all.find(i => i.key === b.dataset.d)); } catch { note.textContent = 'The download didn’t work. Reload the page and try again.'; } b.disabled = false; b.textContent = 'Download'; };
   draw(); return draw;
 }
